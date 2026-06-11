@@ -1,0 +1,18 @@
+{
+  "results": [
+    {
+      "check_id": "go.lang.security.audit.sqli.gorm-sqli.gorm-sqli",
+      "path": "internal/db/query.go",
+      "extra": {
+        "message": "Detected SQL query built from user input",
+        "severity": "ERROR",
+        "metadata": {
+          "cwe": ["CWE-89"],
+          "owasp": ["A03:2021"],
+          "impact": "HIGH"
+        }
+      },
+      "start": { "line": 42 }
+    }
+  ]
+}

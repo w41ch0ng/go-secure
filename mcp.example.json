@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "go-secure": {
+      "command": "ABSOLUTE_PATH_TO/go-secure-mcp",
+      "args": [],
+      "env": {
+        "GO_SECURE_TARGET": "ABSOLUTE_PATH_TO/your-project"
+      }
+    }
+  }
+}

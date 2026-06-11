@@ -1,0 +1,9 @@
+.git
+.github
+*.exe
+/bin/
+/dist/
+.scan-cache/
+sbom-*.json
+go-secure.db
+go-secure.db-*

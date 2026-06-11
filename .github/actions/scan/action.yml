@@ -1,0 +1,36 @@
+name: Go Secure Scan
+description: Run go-secure security scan in Docker (Semgrep, Trivy, Go deps)
+
+inputs:
+  path:
+    description: Repository path to scan (default workspace root)
+    required: false
+    default: ${{ github.workspace }}
+  image:
+    description: Docker image to use (build locally or pull a published image)
+    required: false
+    default: go-secure:ci
+  build:
+    description: Build the scanner image from Dockerfile before scanning
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Build scanner image
+      if: inputs.build == 'true'
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: docker build -t "$IMAGE" .
+
+    - name: Scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        IMAGE: ${{ inputs.image }}
+      run: |
+        docker run --rm \
+          -v "$SCAN_PATH:/workspace" \
+          "$IMAGE" scan /workspace

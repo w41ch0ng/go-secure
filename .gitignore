@@ -1,0 +1,10 @@
+*.exe
+/bin/
+/dist/
+/.idea/
+/.vscode/
+go-secure.db
+go-secure.db-*
+debug-*.log
+.scan-cache/
+sbom-*.json

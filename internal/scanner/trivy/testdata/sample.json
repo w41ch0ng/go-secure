@@ -1,0 +1,39 @@
+{
+  "Results": [
+    {
+      "Target": "go.mod",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-1234",
+          "PkgName": "github.com/example/pkg",
+          "InstalledVersion": "1.0.0",
+          "FixedVersion": "1.0.1",
+          "Title": "Example vulnerability",
+          "Description": "A sample CVE for testing.",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://example.com/CVE-2024-1234"
+        }
+      ],
+      "Misconfigurations": [
+        {
+          "ID": "DS002",
+          "Title": "Image user should not be root",
+          "Description": "Running as root is discouraged.",
+          "Severity": "MEDIUM",
+          "PrimaryURL": "https://example.com/DS002"
+        }
+      ],
+      "Secrets": [
+        {
+          "RuleID": "aws-access-key-id",
+          "Title": "AWS Access Key ID",
+          "Severity": "CRITICAL",
+          "Target": "config.env",
+          "Code": {
+            "Lines": [{ "Number": 3 }]
+          }
+        }
+      ]
+    }
+  ]
+}
