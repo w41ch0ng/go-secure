@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-06T00:00:00Z",
+  "repo": {
+    "name": "github.com/example/repo",
+    "commit": "abc123"
+  },
+  "scorecard": {
+    "version": "v5.7.0",
+    "commit": "def456"
+  },
+  "score": 4.2,
+  "checks": [
+    {
+      "name": "Binary-Artifacts",
+      "score": 10,
+      "reason": "no binaries found in the repo",
+      "details": [],
+      "documentation": {
+        "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts",
+        "short": "Determines if the project has generated executable artifacts in the source repository."
+      }
+    },
+    {
+      "name": "Branch-Protection",
+      "score": 0,
+      "reason": "branch protection is not maximal on development and all release branches",
+      "details": [
+        "Info: branch protection not enabled on branch main"
+      ],
+      "documentation": {
+        "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection",
+        "short": "Determines if the default and release branches are protected."
+      }
+    },
+    {
+      "name": "Code-Review",
+      "score": 3,
+      "reason": "code review not practiced on most changesets",
+      "details": [],
+      "documentation": {
+        "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#code-review",
+        "short": "Determines if the project requires human code review."
+      }
+    },
+    {
+      "name": "Pinned-Dependencies",
+      "score": 5,
+      "reason": "dependency not pinned by hash",
+      "details": [
+        "Warn: GitHub-Actions workflow not pinned by hash"
+      ],
+      "documentation": {
+        "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies",
+        "short": "Determines if the project pins dependencies."
+      }
+    },
+    {
+      "name": "Maintained",
+      "score": 8,
+      "reason": "project is maintained at a moderate level",
+      "details": [],
+      "documentation": {
+        "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#maintained",
+        "short": "Determines if the project is actively maintained."
+      }
+    },
+    {
+      "name": "Signed-Releases",
+      "score": -1,
+      "reason": "no releases found",
+      "details": [],
+      "documentation": {
+        "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#signed-releases",
+        "short": "Determines if the project cryptographically signs release artifacts."
+      }
+    }
+  ]
+}

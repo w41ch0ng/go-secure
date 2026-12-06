@@ -14,6 +14,7 @@ const (
 	CategorySecret     Category = "secret"
 	CategoryConfig     Category = "config"
 	CategoryDependency Category = "dependency"
+	CategoryScorecard  Category = "scorecard"
 	CategorySBOM       Category = "sbom"
 )
 

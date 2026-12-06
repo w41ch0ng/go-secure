@@ -1,4 +1,4 @@
-// 'executil' package runs external scanner binaries (semgrep, trivy) as child processes.
+// 'executil' package runs external scanner binaries (semgrep, trivy, scorecard) as child processes.
 //
 // Resolve finds tools on PATH or in ~/.local/bin (pipx). commandEnv prepends
 // binary directory to PATH for child processes. Exit code 1 from Trivy means findings found.

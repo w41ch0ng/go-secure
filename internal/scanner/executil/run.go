@@ -16,14 +16,14 @@ type RunResult struct {
 }
 
 var allowedTools = map[string]struct{}{
-    "semgrep": {}, "trivy": {},
+	"semgrep": {}, "trivy": {}, "scorecard": {},
 }
 
 // executes scanner CLI, captures stdout/stderr.
 func Run(ctx context.Context, name string, args ...string) (RunResult, error) {
-    if _, ok := allowedTools[name]; !ok {
-        return RunResult{}, fmt.Errorf("exec: disallowed tool %q", name)
-    }
+	if _, ok := allowedTools[name]; !ok {
+		return RunResult{}, fmt.Errorf("exec: disallowed tool %q", name)
+	}
 	resolved := Resolve(name)
 	cmd := exec.CommandContext(ctx, resolved, args...)
 	cmd.Env = commandEnv(resolved)

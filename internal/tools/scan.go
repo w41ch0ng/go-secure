@@ -15,7 +15,7 @@ func registerScan(server *mcp.Server, deps *Deps) {
 	}
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "scan_repository",
-		Description: "Run security scanners (Semgrep, Trivy, Go deps) against a repository path and store results for follow-up tools.",
+		Description: "Run security scanners (Semgrep, Trivy, OpenSSF Scorecard, Go deps) against a repository path and store results for follow-up tools.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in scanIn) (*mcp.CallToolResult, textOutput, error) {
 		path := in.Path
 		if path == "" {

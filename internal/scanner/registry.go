@@ -2,13 +2,15 @@ package scanner
 
 import (
 	"github.com/w41ch0ng/go-secure/internal/scanner/deps"
+	"github.com/w41ch0ng/go-secure/internal/scanner/scorecard"
 	"github.com/w41ch0ng/go-secure/internal/scanner/semgrep"
 	"github.com/w41ch0ng/go-secure/internal/scanner/trivy"
 )
 
 const (
-	SemgrepCommand = "semgrep"
-	TrivyCommand   = "trivy"
+	SemgrepCommand   = "semgrep"
+	TrivyCommand     = "trivy"
+	ScorecardCommand = "scorecard"
 )
 
 // fixed set of scanners wired at startup.
@@ -25,6 +27,7 @@ func NewRegistry(opts Options) *Registry {
 		Scanners: []Scanner{
 			semgrep.New(SemgrepCommand),
 			trivy.New(TrivyCommand, trivy.Options{IncludeSecrets: opts.IncludeSecrets}),
+			scorecard.New(ScorecardCommand),
 			deps.New(),
 		},
 	}

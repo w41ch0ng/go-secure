@@ -88,7 +88,7 @@ func ScannerStatus(status map[string]bool) string {
 		}
 		fmt.Fprintf(&b, "- **%s:** %s\n", name, state)
 	}
-	b.WriteString("\nInstall [Semgrep](https://semgrep.dev/) and [Trivy](https://trivy.dev/) for full coverage. The `deps` scanner is always available for Go projects.\n")
+	b.WriteString("\nInstall [Semgrep](https://semgrep.dev/), [Trivy](https://trivy.dev/), and [OpenSSF Scorecard](https://scorecard.dev/) for full coverage. Scorecard is optional. The `deps` scanner is always available for Go projects.\n")
 	return b.String()
 }
 
