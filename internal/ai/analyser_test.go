@@ -60,6 +60,51 @@ func TestHeuristicRemediateSAST(t *testing.T) {
 	}
 }
 
+func TestHeuristicExplainScorecard(t *testing.T) {
+	h := NewHeuristic()
+	msg, err := h.ExplainFinding(context.Background(), domain.Finding{
+		ID:       "scorecard-1",
+		Title:    "Branch-Protection",
+		Severity: domain.SeverityCritical,
+		Category: domain.CategoryScorecard,
+		RuleID:   "Branch-Protection",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(msg, "Scorecard") || !strings.Contains(msg, "Branch-Protection") {
+		t.Fatalf("unexpected message: %s", msg)
+	}
+}
+
+func TestHeuristicRemediateScorecard(t *testing.T) {
+	h := NewHeuristic()
+	msg, err := h.GenerateRemediation(context.Background(), domain.Finding{
+		Title:    "Code-Review",
+		Severity: domain.SeverityHigh,
+		Category: domain.CategoryScorecard,
+		RuleID:   "Code-Review",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(msg, "scan_repository") {
+		t.Fatalf("unexpected message: %s", msg)
+	}
+
+	info, err := h.GenerateRemediation(context.Background(), domain.Finding{
+		Severity: domain.SeverityInfo,
+		Category: domain.CategoryScorecard,
+		RuleID:   "Signed-Releases",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(info, "GITHUB_AUTH_TOKEN") {
+		t.Fatalf("unexpected message: %s", info)
+	}
+}
+
 func TestHeuristicSummarisePosture(t *testing.T) {
 	h := NewHeuristic()
 	msg, err := h.SummarisePosture(context.Background(), &domain.ScanReport{

@@ -36,6 +36,8 @@ func explainByCategory(f domain.Finding) string {
 		return "Infrastructure or application configuration may weaken your security posture. Compare against your baseline hardening policy and the scanner's reference documentation.\n"
 	case domain.CategoryDependency:
 		return "This is a dependency inventory entry, not a confirmed vulnerability. Use Trivy results (if available) for CVE data on the same packages.\n"
+	case domain.CategoryScorecard:
+		return "OpenSSF Scorecard scored this repository control below a full pass (10). The score reflects project hygiene: review, branch protection, pinning, and signing. An informational result means the check did not run, often because the checkout has no GitHub remote or the API rate limit was hit.\n"
 	default:
 		return "Review this finding in context of your deployment and threat model.\n"
 	}
@@ -69,6 +71,11 @@ func remediateByCategory(f domain.Finding) string {
 		return "Apply the recommended secure configuration from the scanner reference and verify in a staging environment before production."
 	case domain.CategoryDependency:
 		return "No action required for inventory-only entries. Run Trivy (or `scan_repository` with Trivy on PATH) to check these dependencies for known CVEs."
+	case domain.CategoryScorecard:
+		if f.Severity == domain.SeverityInfo {
+			return "This check did not produce a score. Point Scorecard at a git checkout and set `GITHUB_AUTH_TOKEN` (or `GITHUB_TOKEN`) so GitHub API checks can run, then re-run `scan_repository`."
+		}
+		return "Follow this check's Scorecard documentation to raise the score to 10, then re-run `scan_repository`."
 	default:
 		return "Investigate the finding and apply the least-privilege fix appropriate to your environment."
 	}

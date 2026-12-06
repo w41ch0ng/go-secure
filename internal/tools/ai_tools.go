@@ -12,7 +12,7 @@ import (
 // registerAI adds optional heuristic MCP tools; fallbacks for agent hosts.
 func registerAI(server *mcp.Server, deps *Deps) {
 	type findingIn struct {
-		FindingID string `json:"finding_id" jsonschema:"ID from list_findings (e.g. trivy-1, semgrep-2, deps-1)"`
+		FindingID string `json:"finding_id" jsonschema:"ID from list_findings (e.g. trivy-1, semgrep-2, scorecard-1, deps-1)"`
 	}
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "explain_finding",

@@ -1,6 +1,6 @@
 # Go Secure
 
-MCP-native security scanning for AI-assisted code review. Exposes Semgrep, Trivy, and Go dependency checks as [MCP](https://modelcontextprotocol.io/) tools so an LLM agent can scan a repository, triage findings, and drive remediation.
+MCP-native security scanning for AI-assisted code review. Exposes Semgrep, Trivy, OpenSSF Scorecard, and Go dependency checks as [MCP](https://modelcontextprotocol.io/) tools so an LLM agent can scan a repository, triage findings, and drive remediation.
 
 A CLI and Docker image provide the same scan engine for local use and CI without an agent.
 
@@ -21,13 +21,13 @@ Repository: [github.com/w41ch0ng/go-secure](https://github.com/w41ch0ng/go-secur
 ## Requirements
 
 - Go 1.22+
-- [Semgrep](https://semgrep.dev/) and [Trivy](https://trivy.dev/) on PATH (for MCP/CLI on the host)
+- [Semgrep](https://semgrep.dev/) and [Trivy](https://trivy.dev/) on PATH (for MCP/CLI on the host). [OpenSSF Scorecard](https://scorecard.dev/) is optional.
 - An MCP-compatible host (e.g. Claude Desktop) for agent-driven review
 - [Docker](https://www.docker.com/) optional — for containerised scans and CI
 
 ## Install scanners
 
-Semgrep and Trivy must be available where scans run. The Docker image includes both; for MCP/CLI on your machine, install them locally.
+Semgrep and Trivy must be available where scans run. The Docker image includes both; for MCP/CLI on your machine, install them locally. OpenSSF Scorecard is optional and is not in the image.
 
 ### Semgrep — pipx (recommended)
 
@@ -49,11 +49,26 @@ macOS users can use Homebrew instead: `brew install semgrep`.
 
 Use an [official install method](https://trivy.dev/docs/latest/getting-started/installation/).
 
+### OpenSSF Scorecard — optional
+
+[Scorecard](https://scorecard.dev/) checks repository hygiene (branch protection, code review, pinned dependencies, signed releases). Go Secure skips it when `scorecard` is not on PATH. Upstream packages target macOS and Linux.
+
+```bash
+brew install scorecard
+# or
+go install github.com/ossf/scorecard/v5/cmd/scorecard@latest
+
+scorecard version
+```
+
+The scanner runs `scorecard --local` on the git checkout at the scan path. Export `GITHUB_AUTH_TOKEN` (or `GITHUB_TOKEN`) so GitHub API checks are not rate-limited. Checks that cannot run show up as informational findings.
+
 ### Verify
 
 ```bash
 semgrep --version
 trivy --version
+scorecard version   # optional
 ```
 
 Go Secure also discovers pipx-installed tools in `~/.local/bin` when your MCP host has a shorter PATH than your shell.
@@ -160,8 +175,8 @@ To run the same scan in another repository:
 
 ## How scanners are run
 
-Go Secure invokes Semgrep and Trivy as subprocesses and parses their JSON output. Both tools exit with code **1** when they report findings; Go Secure treats that as a completed scan with results.
+Go Secure invokes Semgrep, Trivy, and OpenSSF Scorecard as subprocesses and parses their JSON output. Semgrep and Trivy exit with code **1** when they report findings; Go Secure treats that as a completed scan with results. Scorecard exits **0** when checks finish, including low scores; a non-zero exit is a failed run. Scorecard is skipped when it is not on PATH.
 
 ## Roadmap
 
-OpenSSF Scorecard, scan history (SQLite persistence).
+Scan history (SQLite persistence).
