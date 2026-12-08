@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"time"
 )
 
@@ -9,6 +10,7 @@ type Config struct {
 	TargetPath     string
 	ScanTimeout    time.Duration
 	IncludeSecrets bool
+	HistoryDB      string
 }
 
 // loads settings from GO_SECURE_* environment variables.
@@ -31,5 +33,17 @@ func FromEnv() Config {
 		TargetPath:     target,
 		ScanTimeout:    timeout,
 		IncludeSecrets: includeSecrets,
+		HistoryDB:      historyDBPath(),
 	}
+}
+
+// history file lives outside the scanned repo so several projects share one database.
+func historyDBPath() string {
+	if p := os.Getenv("GO_SECURE_DB"); p != "" {
+		return p
+	}
+	if dir, err := os.UserConfigDir(); err == nil {
+		return filepath.Join(dir, "go-secure", "history.db")
+	}
+	return filepath.Join(os.TempDir(), "go-secure", "history.db")
 }

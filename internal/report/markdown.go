@@ -19,6 +19,9 @@ func Summary(report *domain.ScanReport) string {
 
 	fmt.Fprintf(&b, "# Security Posture Summary\n\n")
 	fmt.Fprintf(&b, "**Target:** `%s`\n", report.Target.Path)
+	if report.ID > 0 {
+		fmt.Fprintf(&b, "**Scan:** #%d\n", report.ID)
+	}
 	fmt.Fprintf(&b, "**Scanned:** %s → %s (%s)\n\n",
 		report.StartedAt.Format(time.RFC3339),
 		report.FinishedAt.Format(time.RFC3339),
@@ -56,6 +59,25 @@ func Summary(report *domain.ScanReport) string {
 	}
 
 	b.WriteString("\n_Next: `list_findings` — then let the host agent triage and fix (optional: `explain_finding` / `suggest_remediation` heuristics)._ \n")
+	return b.String()
+}
+
+// lists recent scans, newest first.
+func ListScans(scans []domain.ScanSummary) string {
+	if len(scans) == 0 {
+		return "No scans stored yet. Run `scan_repository` or `go-secure scan` first.\n"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Scan history (%d)\n\n", len(scans))
+	for _, s := range scans {
+		fmt.Fprintf(&b, "- **#%d** `%s` (finished %s, %d findings)\n",
+			s.ID,
+			s.TargetPath,
+			s.FinishedAt.UTC().Format(time.RFC3339),
+			s.FindingCount,
+		)
+	}
+	b.WriteString("\n_Follow-up tools read the newest scan._\n")
 	return b.String()
 }
 

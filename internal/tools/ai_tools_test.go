@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"context"
 	"testing"
 
 	"github.com/w41ch0ng/go-secure/internal/domain"
@@ -14,7 +15,7 @@ func TestLookupFinding(t *testing.T) {
 		},
 	})
 
-	f, err := d.lookupFinding("semgrep-1")
+	f, err := d.lookupFinding(context.Background(), "semgrep-1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22,10 +23,10 @@ func TestLookupFinding(t *testing.T) {
 		t.Fatalf("title = %q", f.Title)
 	}
 
-	if _, err := d.lookupFinding("missing"); err == nil {
+	if _, err := d.lookupFinding(context.Background(), "missing"); err == nil {
 		t.Fatal("expected error for missing id")
 	}
-	if _, err := d.lookupFinding(""); err == nil {
+	if _, err := d.lookupFinding(context.Background(), ""); err == nil {
 		t.Fatal("expected error for empty id")
 	}
 }

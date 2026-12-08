@@ -3,8 +3,8 @@
 /dist/
 /.idea/
 /.vscode/
-go-secure.db
-go-secure.db-*
+*.db
+*.db-*
 debug-*.log
 .scan-cache/
 sbom-*.json

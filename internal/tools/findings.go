@@ -14,11 +14,11 @@ func registerFindings(server *mcp.Server, deps *Deps) {
 	}
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_findings",
-		Description: "List findings from the most recent scan_repository run, optionally filtered by minimum severity.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, in listIn) (*mcp.CallToolResult, textOutput, error) {
-		scanReport := deps.getReport()
-		if scanReport == nil {
-			return toolError("No scan results yet. Run scan_repository first.")
+		Description: "List findings from the latest scan, optionally filtered by minimum severity. Uses the in-memory scan, or the newest saved scan after a restart.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listIn) (*mcp.CallToolResult, textOutput, error) {
+		scanReport, err := deps.requireReport(ctx)
+		if err != nil {
+			return toolError(err.Error())
 		}
 
 		min := domain.ParseSeverity(in.MinSeverity)
@@ -28,11 +28,11 @@ func registerFindings(server *mcp.Server, deps *Deps) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_security_summary",
-		Description: "Return a security posture summary from the most recent scan.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, textOutput, error) {
-		scanReport := deps.getReport()
-		if scanReport == nil {
-			return toolError("No scan results yet. Run scan_repository first.")
+		Description: "Return a security posture summary from the latest scan.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, textOutput, error) {
+		scanReport, err := deps.requireReport(ctx)
+		if err != nil {
+			return toolError(err.Error())
 		}
 		return textResult(report.Summary(scanReport))
 	})

@@ -18,7 +18,8 @@ const (
 )
 
 type Config struct {
-	App config.Config
+	App     config.Config
+	History tools.ScanHistory
 }
 
 // wires scan orchestrator and MCP tools into ready-to-run server.
@@ -31,6 +32,7 @@ func New(cfg Config) *mcp.Server {
 		Orchestrator: orch,
 		Analyser:     ai.NewHeuristic(),
 		SBOM:         sbom.New(scanner.TrivyCommand),
+		History:      cfg.History,
 		DefaultPath:  cfg.App.TargetPath,
 	}
 	tools.Register(srv, deps)

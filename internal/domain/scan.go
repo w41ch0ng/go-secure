@@ -18,12 +18,23 @@ type ScannerResult struct {
 }
 
 type ScanReport struct {
+	// ID is the history row. Zero means the report has not been saved.
+	ID          int64
 	Target      ScanTarget
 	StartedAt   time.Time
 	FinishedAt  time.Time
 	Results     []ScannerResult
 	Findings    []Finding
 	ScannerMeta map[string]string
+}
+
+// ScanSummary is one row in a history listing.
+type ScanSummary struct {
+	ID           int64
+	TargetPath   string
+	StartedAt    time.Time
+	FinishedAt   time.Time
+	FindingCount int
 }
 
 type SBOM struct {

@@ -18,7 +18,7 @@ func registerAI(server *mcp.Server, deps *Deps) {
 		Name:        "explain_finding",
 		Description: "Heuristic explanation of a finding from the last scan (host LLM usually does better).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in findingIn) (*mcp.CallToolResult, textOutput, error) {
-		f, err := deps.lookupFinding(in.FindingID)
+		f, err := deps.lookupFinding(ctx, in.FindingID)
 		if err != nil {
 			return toolError(err.Error())
 		}
@@ -36,9 +36,9 @@ func registerAI(server *mcp.Server, deps *Deps) {
 		Name:        "prioritise_findings",
 		Description: "Rank findings from the last scan by severity (heuristic fallback).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in prioritiseIn) (*mcp.CallToolResult, textOutput, error) {
-		report := deps.getReport()
-		if report == nil {
-			return toolError("No scan results yet. Run scan_repository first.")
+		report, err := deps.requireReport(ctx)
+		if err != nil {
+			return toolError(err.Error())
 		}
 		findings := filterFindingsBySeverity(report.Findings, domain.ParseSeverity(in.MinSeverity))
 		msg, err := deps.Analyser.PrioritiseFindings(ctx, findings)
@@ -52,7 +52,7 @@ func registerAI(server *mcp.Server, deps *Deps) {
 		Name:        "suggest_remediation",
 		Description: "Heuristic fix suggestion for a finding from the last scan (host LLM usually does better).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in findingIn) (*mcp.CallToolResult, textOutput, error) {
-		f, err := deps.lookupFinding(in.FindingID)
+		f, err := deps.lookupFinding(ctx, in.FindingID)
 		if err != nil {
 			return toolError(err.Error())
 		}
@@ -67,9 +67,9 @@ func registerAI(server *mcp.Server, deps *Deps) {
 		Name:        "analyse_posture",
 		Description: "Short risk headline from the last scan (heuristic fallback; see get_security_summary for details).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, textOutput, error) {
-		report := deps.getReport()
-		if report == nil {
-			return toolError("No scan results yet. Run scan_repository first.")
+		report, err := deps.requireReport(ctx)
+		if err != nil {
+			return toolError(err.Error())
 		}
 		msg, err := deps.Analyser.SummarisePosture(ctx, report)
 		if err != nil {
@@ -79,14 +79,14 @@ func registerAI(server *mcp.Server, deps *Deps) {
 	})
 }
 
-func (d *Deps) lookupFinding(id string) (*domain.Finding, error) {
+func (d *Deps) lookupFinding(ctx context.Context, id string) (*domain.Finding, error) {
 	id = strings.TrimSpace(id)
 	if id == "" {
 		return nil, fmt.Errorf("finding_id is required")
 	}
-	report := d.getReport()
-	if report == nil {
-		return nil, fmt.Errorf("no scan results yet. Run scan_repository first")
+	report, err := d.requireReport(ctx)
+	if err != nil {
+		return nil, err
 	}
 	for i := range report.Findings {
 		if report.Findings[i].ID == id {

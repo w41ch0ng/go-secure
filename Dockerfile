@@ -25,5 +25,7 @@ RUN groupadd --system gosecure && useradd --system --gid gosecure --home /worksp
 COPY --from=build /bin/go-secure /bin/go-secure-mcp /usr/local/bin/
 WORKDIR /workspace
 USER gosecure
+# history file stays off the mounted workspace.
+ENV GO_SECURE_DB=/tmp/go-secure/history.db
 ENTRYPOINT ["go-secure"]
 CMD ["scan", "."]

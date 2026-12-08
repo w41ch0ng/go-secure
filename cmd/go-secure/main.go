@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/w41ch0ng/go-secure/internal/config"
 	"github.com/w41ch0ng/go-secure/internal/domain"
+	"github.com/w41ch0ng/go-secure/internal/history"
 	"github.com/w41ch0ng/go-secure/internal/orchestrator"
 	"github.com/w41ch0ng/go-secure/internal/report"
 	"github.com/w41ch0ng/go-secure/internal/scanner"
@@ -29,6 +31,8 @@ func main() {
 		runStatus()
 	case "sbom":
 		runSBOM(os.Args[2:])
+	case "history":
+		runHistory(os.Args[2:])
 	default:
 		printUsage()
 		os.Exit(1)
@@ -53,8 +57,63 @@ func runScan(args []string) {
 	if err != nil {
 		log.Fatalf("scan: %v", err)
 	}
+	saveHistory(cfg.HistoryDB, scanReport)
 
 	fmt.Print(report.Summary(scanReport))
+}
+
+func runHistory(args []string) {
+	limit, err := historyLimit(args)
+	if err != nil {
+		log.Fatalf("history: %v", err)
+	}
+	cfg := config.FromEnv()
+	store, err := history.Open(cfg.HistoryDB)
+	if err != nil {
+		log.Fatalf("history: %v", err)
+	}
+	defer store.Close()
+
+	scans, err := store.List(context.Background(), limit)
+	if err != nil {
+		log.Fatalf("history: %v", err)
+	}
+	fmt.Print(report.ListScans(scans))
+}
+
+func historyLimit(args []string) (int, error) {
+	limit := 0
+	for i := 0; i < len(args); i++ {
+		if args[i] != "-n" {
+			continue
+		}
+		if i+1 >= len(args) {
+			return 0, fmt.Errorf("-n requires a number")
+		}
+		n, err := strconv.Atoi(args[i+1])
+		if err != nil {
+			return 0, fmt.Errorf("-n: %w", err)
+		}
+		limit = n
+		i++
+	}
+	return limit, nil
+}
+
+func saveHistory(path string, scanReport *domain.ScanReport) {
+	store, err := history.Open(path)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "history disabled: %v\n", err)
+		return
+	}
+	defer store.Close()
+
+	id, err := store.Save(context.Background(), scanReport)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "history: %v\n", err)
+		return
+	}
+	scanReport.ID = id
 }
 
 func runStatus() {
@@ -107,4 +166,5 @@ func printUsage() {
 	fmt.Fprintf(os.Stderr, "  go-secure scan [path]        Run security scanners\n")
 	fmt.Fprintf(os.Stderr, "  go-secure status             Check scanner availability\n")
 	fmt.Fprintf(os.Stderr, "  go-secure sbom [path] [-o f] Generate CycloneDX SBOM (requires Trivy)\n")
+	fmt.Fprintf(os.Stderr, "  go-secure history [-n N]     List recent scans\n")
 }

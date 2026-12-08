@@ -15,7 +15,7 @@ func registerScan(server *mcp.Server, deps *Deps) {
 	}
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "scan_repository",
-		Description: "Run security scanners (Semgrep, Trivy, OpenSSF Scorecard, Go deps) against a repository path and store results for follow-up tools.",
+		Description: "Run security scanners (Semgrep, Trivy, OpenSSF Scorecard, Go deps) against a repository path and store results for follow-up tools. The scan is also written to the local history database.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in scanIn) (*mcp.CallToolResult, textOutput, error) {
 		path := in.Path
 		if path == "" {
@@ -26,9 +26,16 @@ func registerScan(server *mcp.Server, deps *Deps) {
 		if err != nil {
 			return toolError(fmt.Sprintf("scan failed: %v", err))
 		}
+		if deps.History != nil {
+			id, saveErr := deps.History.Save(ctx, scanReport)
+			if saveErr != nil {
+				deps.setReport(scanReport)
+				msg := report.Summary(scanReport) + fmt.Sprintf("\n\n_History was not saved: %v_\n", saveErr)
+				return textResult(msg)
+			}
+			scanReport.ID = id
+		}
 		deps.setReport(scanReport)
-
-		msg := report.Summary(scanReport)
-		return textResult(msg)
+		return textResult(report.Summary(scanReport))
 	})
 }

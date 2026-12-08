@@ -113,8 +113,9 @@ Restart your MCP host after saving the configuration.
 | Tool | Purpose |
 |------|---------|
 | `scan_repository` | Run all available scanners against a path |
-| `list_findings` | List findings from the last scan |
-| `get_security_summary` | Factual posture summary from the last scan |
+| `list_findings` | List findings from the latest scan |
+| `get_security_summary` | Factual posture summary from the latest scan |
+| `list_scans` | List recent scans from the local history database |
 | `check_scanner_status` | Report scanner availability on PATH |
 | `generate_sbom` | CycloneDX SBOM via Trivy |
 
@@ -138,6 +139,9 @@ Heuristic explain/remediate tools are optional shortcuts; a capable agent can sk
 | `GO_SECURE_TARGET` | `.` | Default repository path |
 | `GO_SECURE_SCAN_TIMEOUT` | `10m` | Per-scan timeout |
 | `GO_SECURE_INCLUDE_SECRETS` | `true` | Include Trivy secret scanner |
+| `GO_SECURE_DB` | user config directory, `go-secure/history.db` | SQLite file for scan history |
+
+`scan_repository` and `go-secure scan` write each finished scan to that file. `list_findings` and the other follow-up tools read the newest scan from it when the process has no scan in memory. The file can contain secret-scanner excerpts, so it stays outside the repository.
 
 ## CLI (secondary)
 
@@ -149,6 +153,7 @@ go test ./...
 go build -o go-secure ./cmd/go-secure
 go run ./cmd/go-secure scan .
 go run ./cmd/go-secure status
+go run ./cmd/go-secure history
 go run ./cmd/go-secure sbom . -o sbom.json
 ```
 
@@ -156,7 +161,7 @@ Confirm scanners are available with `go-secure status`.
 
 ## Docker and CI (secondary)
 
-The Docker image bundles go-secure with Semgrep and Trivy for reproducible pipeline scans. It runs the CLI scan path only — no MCP server or LLM.
+The Docker image bundles go-secure with Semgrep and Trivy for reproducible pipeline scans. It runs the CLI scan path only — no MCP server or LLM. The image sets `GO_SECURE_DB=/tmp/go-secure/history.db`, so a container scan does not write the history file into the mounted repository.
 
 ```bash
 docker build -t go-secure .
@@ -176,7 +181,3 @@ To run the same scan in another repository:
 ## How scanners are run
 
 Go Secure invokes Semgrep, Trivy, and OpenSSF Scorecard as subprocesses and parses their JSON output. Semgrep and Trivy exit with code **1** when they report findings; Go Secure treats that as a completed scan with results. Scorecard exits **0** when checks finish, including low scores; a non-zero exit is a failed run. Scorecard is skipped when it is not on PATH.
-
-## Roadmap
-
-Scan history (SQLite persistence).
