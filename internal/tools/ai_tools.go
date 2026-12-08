@@ -9,7 +9,7 @@ import (
 	"github.com/w41ch0ng/go-secure/internal/domain"
 )
 
-// registerAI adds optional heuristic MCP tools; fallbacks for agent hosts.
+// registerAI adds the optional heuristic MCP tools, a fallback for agent hosts.
 func registerAI(server *mcp.Server, deps *Deps) {
 	type findingIn struct {
 		FindingID string `json:"finding_id" jsonschema:"ID from list_findings (e.g. trivy-1, semgrep-2, scorecard-1, deps-1)"`

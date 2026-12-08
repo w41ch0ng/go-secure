@@ -8,9 +8,9 @@ import (
 	"github.com/w41ch0ng/go-secure/internal/domain"
 )
 
-// produces narrative text for optional MCP tools (explain, remediate, posture).
-// The host LLM is the primary intelligence layer in agent workflows; Heuristic is the
-// built-in fallback when those tools are called without a capable agent.
+// Analyser produces narrative text for the optional MCP tools (explain, remediate, and posture).
+// The host LLM is the primary intelligence layer in agent workflows.
+// Heuristic is the built-in fallback when those tools are called without a capable agent.
 type Analyser interface {
 	ExplainFinding(ctx context.Context, f domain.Finding) (string, error)
 	PrioritiseFindings(ctx context.Context, findings []domain.Finding) (string, error)
@@ -18,7 +18,7 @@ type Analyser interface {
 	SummarisePosture(ctx context.Context, report *domain.ScanReport) (string, error)
 }
 
-// implements Analyser with category and rule-aware templates (no external LLM).
+// Heuristic implements Analyser with category and rule-aware templates and no external LLM.
 type Heuristic struct{}
 
 func NewHeuristic() *Heuristic { return &Heuristic{} }

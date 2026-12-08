@@ -1,8 +1,9 @@
+// Package tools registers the MCP tools and the handlers that serve them.
 package tools
 
 import "github.com/modelcontextprotocol/go-sdk/mcp"
 
-// adds all MCP tools to server.
+// Register adds all MCP tools to the server.
 func Register(server *mcp.Server, deps *Deps) {
 	registerScan(server, deps)
 	registerFindings(server, deps)

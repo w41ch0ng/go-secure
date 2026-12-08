@@ -1,7 +1,8 @@
-// 'executil' package runs external scanner binaries (semgrep, trivy, scorecard) as child processes.
+// Package executil runs external scanner binaries (Semgrep, Trivy, and Scorecard) as child processes.
 //
-// Resolve finds tools on PATH or in ~/.local/bin (pipx). commandEnv prepends
-// binary directory to PATH for child processes. Exit code 1 from Trivy means findings found.
+// Resolve finds a tool on PATH or in ~/.local/bin (pipx).
+// The child process gets that directory prepended to PATH.
+// Exit code 1 from Trivy means findings were found.
 package executil
 
 import (
@@ -11,7 +12,7 @@ import (
 	"strings"
 )
 
-// reports whether scanner binary can be located.
+// CommandAvailable reports whether the scanner binary can be located.
 func CommandAvailable(bin string) bool {
 	resolved := Resolve(bin)
 	if strings.ContainsRune(resolved, filepath.Separator) {

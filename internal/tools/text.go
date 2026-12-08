@@ -2,7 +2,8 @@ package tools
 
 import "github.com/modelcontextprotocol/go-sdk/mcp"
 
-// satisfies mcp.AddTool's output type parameter; payload always markdown text.
+// textOutput satisfies mcp.AddTool's output type parameter.
+// The payload is always markdown text.
 type textOutput struct{}
 
 func textResult(message string) (*mcp.CallToolResult, textOutput, error) {

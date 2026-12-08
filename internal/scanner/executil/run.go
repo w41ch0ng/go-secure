@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// holds stdout/stderr from finished command.
+// RunResult holds stdout and stderr from a finished command.
 type RunResult struct {
 	Stdout   []byte
 	Stderr   []byte
@@ -19,7 +19,7 @@ var allowedTools = map[string]struct{}{
 	"semgrep": {}, "trivy": {}, "scorecard": {},
 }
 
-// executes scanner CLI, captures stdout/stderr.
+// Run executes a scanner CLI and captures stdout and stderr.
 func Run(ctx context.Context, name string, args ...string) (RunResult, error) {
 	if _, ok := allowedTools[name]; !ok {
 		return RunResult{}, fmt.Errorf("exec: disallowed tool %q", name)
@@ -45,12 +45,13 @@ func Run(ctx context.Context, name string, args ...string) (RunResult, error) {
 	return res, nil
 }
 
-// reports whether exit code 1 means "issues found" (semgrep/trivy convention), not crash.
+// FindingsExit reports whether exit code 1 means issues were found.
+// Semgrep and Trivy use that code for a completed scan that reported findings.
 func FindingsExit(code int) bool {
 	return code == 1
 }
 
-// formats failed scanner run from stderr.
+// CommandError formats a failed scanner run from stderr.
 func CommandError(tool string, res RunResult) error {
 	msg := strings.TrimSpace(string(res.Stderr))
 	if msg == "" {

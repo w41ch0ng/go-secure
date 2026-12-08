@@ -1,3 +1,4 @@
+// Package orchestrator runs registered scanners and merges their output into one report.
 package orchestrator
 
 import (
@@ -9,7 +10,7 @@ import (
 	"github.com/w41ch0ng/go-secure/internal/scanner"
 )
 
-// runs registered scanners sequentially, merges output into one report.
+// Orchestrator runs registered scanners sequentially and merges their output into one report.
 type Orchestrator struct {
 	registry *scanner.Registry
 	timeout  time.Duration
@@ -19,7 +20,8 @@ func New(registry *scanner.Registry, timeout time.Duration) *Orchestrator {
 	return &Orchestrator{registry: registry, timeout: timeout}
 }
 
-// applies per-run timeout; individual scanner failures are recorded, not fatal.
+// Scan applies a per-run timeout.
+// Individual scanner failures are recorded and are not fatal.
 func (o *Orchestrator) Scan(ctx context.Context, target domain.ScanTarget) (*domain.ScanReport, error) {
 	if target.Path == "" {
 		return nil, fmt.Errorf("scan target path is required")

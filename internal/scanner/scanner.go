@@ -1,3 +1,4 @@
+// Package scanner defines the scanner adapter and the set of scanners wired at startup.
 package scanner
 
 import (
@@ -6,8 +7,8 @@ import (
 	"github.com/w41ch0ng/go-secure/internal/domain"
 )
 
-// adapter contract for external or built-in security scanner.
-// unavailable scanners return Skipped results rather than aborting pipeline.
+// Scanner is the adapter contract for an external or built-in security scanner.
+// An unavailable scanner returns a Skipped result rather than aborting the pipeline.
 type Scanner interface {
 	Name() string
 	Category() domain.Category

@@ -1,4 +1,4 @@
-// go-secure-mcp is the primary entrypoint: MCP server for LLM agent hosts (stdio).
+// Go-secure-mcp is the primary entrypoint: an MCP server for LLM agent hosts over stdio.
 package main
 
 import (

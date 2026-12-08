@@ -1,4 +1,4 @@
-// 'history' package persists finished scans in a SQLite file outside the scanned repo.
+// Package history persists finished scans in a SQLite file outside the scanned repo.
 package history
 
 import (
@@ -78,7 +78,7 @@ func migrate(db *sql.DB) error {
 	return nil
 }
 
-// inserts one finished scan and returns its row id.
+// Save inserts one finished scan and returns its row id.
 func (s *Store) Save(ctx context.Context, report *domain.ScanReport) (int64, error) {
 	if report == nil {
 		return 0, fmt.Errorf("scan report is required")
@@ -120,7 +120,7 @@ func (s *Store) Save(ctx context.Context, report *domain.ScanReport) (int64, err
 	return id, nil
 }
 
-// returns the newest saved scan, or nil when the database is empty.
+// Latest returns the newest saved scan, or nil when the database is empty.
 func (s *Store) Latest(ctx context.Context) (*domain.ScanReport, error) {
 	row := s.db.QueryRowContext(ctx, `
 		SELECT id, target_path, started_at, finished_at, scanner_meta, findings
@@ -149,7 +149,8 @@ func (s *Store) Latest(ctx context.Context) (*domain.ScanReport, error) {
 	return report, nil
 }
 
-// returns newest scans first. limit <= 0 uses the default; values above the max are clamped.
+// List returns scans newest first.
+// A limit of zero or less uses the default. Values above the maximum are clamped.
 func (s *Store) List(ctx context.Context, limit int) ([]domain.ScanSummary, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, target_path, started_at, finished_at, finding_count

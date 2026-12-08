@@ -1,3 +1,4 @@
+// Package sbom generates a CycloneDX SBOM with Trivy.
 package sbom
 
 import (
@@ -21,7 +22,7 @@ func (g *Generator) Available() bool {
 	return executil.CommandAvailable(g.bin)
 }
 
-// runs trivy fs --format cyclonedx and returns raw SBOM bytes.
+// Generate runs trivy fs --format cyclonedx and returns the raw SBOM bytes.
 func (g *Generator) Generate(ctx context.Context, target domain.ScanTarget) (*domain.SBOM, error) {
 	if !g.Available() {
 		return nil, fmt.Errorf("trivy not found on PATH")

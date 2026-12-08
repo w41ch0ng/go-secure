@@ -1,3 +1,4 @@
+// Package domain holds the scan model shared by scanners, the orchestrator, and reports.
 package domain
 
 import (
@@ -18,7 +19,8 @@ const (
 	CategorySBOM       Category = "sbom"
 )
 
-// canonical security issue; each scanner maps its native output into this shape.
+// Finding is a canonical security issue.
+// Each scanner maps its native output into this shape.
 type Finding struct {
 	ID           string
 	Title        string
@@ -46,7 +48,7 @@ func (f Finding) Location() string {
 	return f.File
 }
 
-// orders by severity descending, then category, then title.
+// SortFindings orders findings by severity descending, then category, then title.
 func SortFindings(findings []Finding) {
 	sort.Slice(findings, func(i, j int) bool {
 		if findings[i].Severity.Rank() != findings[j].Severity.Rank() {

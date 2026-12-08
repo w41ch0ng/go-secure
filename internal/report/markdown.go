@@ -1,3 +1,4 @@
+// Package report formats scan results as markdown for MCP tool responses and the CLI.
 package report
 
 import (
@@ -8,7 +9,7 @@ import (
 	"github.com/w41ch0ng/go-secure/internal/domain"
 )
 
-// formats scan report as agent-readable markdown for MCP tool responses.
+// Summary formats a scan report as agent-readable markdown for MCP tool responses.
 func Summary(report *domain.ScanReport) string {
 	if report == nil {
 		return "No scan has been run yet."
@@ -62,7 +63,7 @@ func Summary(report *domain.ScanReport) string {
 	return b.String()
 }
 
-// lists recent scans, newest first.
+// ListScans lists recent scans, newest first.
 func ListScans(scans []domain.ScanSummary) string {
 	if len(scans) == 0 {
 		return "No scans stored yet. Run `scan_repository` or `go-secure scan` first.\n"
@@ -81,7 +82,8 @@ func ListScans(scans []domain.ScanSummary) string {
 	return b.String()
 }
 
-// lists findings at or above minSeverity; unknown minSeverity means no filter.
+// ListFindings lists findings at or above minSeverity.
+// An unknown minSeverity means no filter.
 func ListFindings(findings []domain.Finding, minSeverity domain.Severity) string {
 	filtered := filterBySeverity(findings, minSeverity)
 	if len(filtered) == 0 {

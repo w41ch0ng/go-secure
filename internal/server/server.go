@@ -1,3 +1,4 @@
+// Package server wires the orchestrator and MCP tools into a stdio server.
 package server
 
 import (
@@ -22,8 +23,8 @@ type Config struct {
 	History tools.ScanHistory
 }
 
-// wires scan orchestrator and MCP tools into ready-to-run server.
-// LLM drives explain/fix workflows.
+// New wires the scan orchestrator and MCP tools into a server that is ready to run.
+// The host LLM drives explain and fix workflows.
 func New(cfg Config) *mcp.Server {
 	srv := mcp.NewServer(&mcp.Implementation{Name: Name, Version: Version}, nil)
 	reg := scanner.NewRegistry(scanner.Options{IncludeSecrets: cfg.App.IncludeSecrets})
@@ -39,7 +40,7 @@ func New(cfg Config) *mcp.Server {
 	return srv
 }
 
-// blocks on stdio transport until MCP host disconnects.
+// Run blocks on the stdio transport until the MCP host disconnects.
 func Run(ctx context.Context, srv *mcp.Server) error {
 	return srv.Run(ctx, &mcp.StdioTransport{})
 }

@@ -1,3 +1,4 @@
+// Package trivy runs Trivy and maps its JSON output to findings.
 package trivy
 
 import (
@@ -10,7 +11,8 @@ import (
 	"github.com/w41ch0ng/go-secure/internal/scanner/executil"
 )
 
-// toggles trivy secret scanner (mirrors GO_SECURE_INCLUDE_SECRETS).
+// Options configures a Trivy scan.
+// IncludeSecrets mirrors GO_SECURE_INCLUDE_SECRETS and toggles the secret scanner.
 type Options struct {
 	IncludeSecrets bool
 }
@@ -30,7 +32,8 @@ func (s *Scanner) Category() domain.Category { return domain.CategorySCA }
 
 func (s *Scanner) Available() bool { return executil.CommandAvailable(s.bin) }
 
-// one trivy fs invocation; findings may span SCA, config, and secret categories.
+// Scan runs one trivy fs invocation.
+// Findings may span SCA, config, and secret categories.
 func (s *Scanner) Scan(ctx context.Context, target domain.ScanTarget) (domain.ScannerResult, error) {
 	result := domain.ScannerResult{
 		Scanner:  s.Name(),

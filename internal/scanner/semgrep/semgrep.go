@@ -1,3 +1,4 @@
+// Package semgrep runs Semgrep and maps its JSON output to findings.
 package semgrep
 
 import (
@@ -22,7 +23,7 @@ func (s *Scanner) Category() domain.Category { return domain.CategorySAST }
 
 func (s *Scanner) Available() bool { return executil.CommandAvailable(s.bin) }
 
-// runs semgrep scan --json and maps results to domain findings.
+// Scan runs semgrep scan --json and maps the results to findings.
 func (s *Scanner) Scan(ctx context.Context, target domain.ScanTarget) (domain.ScannerResult, error) {
 	result := domain.ScannerResult{
 		Scanner:  s.Name(),
@@ -125,7 +126,7 @@ func parseOutput(data []byte) ([]domain.Finding, error) {
 	return findings, nil
 }
 
-// falls back to rule impact metadata when semgrep omits explicit severity.
+// mapSemgrepSeverity uses rule impact metadata when Semgrep omits an explicit severity.
 func mapSemgrepSeverity(severity, impact string) domain.Severity {
 	if s := domain.ParseSeverity(severity); s != domain.SeverityUnknown {
 		return s

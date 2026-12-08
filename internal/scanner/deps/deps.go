@@ -1,3 +1,4 @@
+// Package deps lists the modules required by a go.mod file.
 package deps
 
 import (
@@ -21,7 +22,8 @@ func (s *Scanner) Category() domain.Category { return domain.CategoryDependency 
 
 func (s *Scanner) Available() bool { return true }
 
-// lists go.mod requires info-level findings; skips when no go.mod (no CVE lookup).
+// Scan lists go.mod requirements as info-level findings.
+// It skips the directory when no go.mod is present and does not look up CVEs.
 func (s *Scanner) Scan(ctx context.Context, target domain.ScanTarget) (domain.ScannerResult, error) {
 	_ = ctx
 	result := domain.ScannerResult{

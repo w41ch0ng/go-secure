@@ -6,7 +6,8 @@ type ScanTarget struct {
 	Path string
 }
 
-// outcome from one scanner, skipped means not run; error means run failed.
+// ScannerResult is the outcome from one scanner.
+// Skipped means the scanner was not run. A non-empty Error means the run failed.
 type ScannerResult struct {
 	Scanner  string
 	Category Category
@@ -42,7 +43,7 @@ type SBOM struct {
 	Content []byte
 }
 
-// merges successful scanner results into Findings, sorted by severity.
+// AggregateFindings merges successful scanner results into Findings, sorted by severity.
 func (r *ScanReport) AggregateFindings() {
 	var all []Finding
 	for _, result := range r.Results {

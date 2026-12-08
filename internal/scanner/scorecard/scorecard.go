@@ -1,3 +1,4 @@
+// Package scorecard runs OpenSSF Scorecard and maps its checks to findings.
 package scorecard
 
 import (
@@ -26,8 +27,8 @@ func (s *Scanner) Category() domain.Category { return domain.CategoryScorecard }
 
 func (s *Scanner) Available() bool { return executil.CommandAvailable(s.bin) }
 
-// runs scorecard --local and maps checks below a full pass to findings.
-// A low score still exits 0; a non-zero exit is a failed run.
+// Scan runs scorecard --local and maps checks below a full pass to findings.
+// A low score still exits 0. A non-zero exit means the run failed.
 func (s *Scanner) Scan(ctx context.Context, target domain.ScanTarget) (domain.ScannerResult, error) {
 	result := domain.ScannerResult{
 		Scanner:  s.Name(),
@@ -111,8 +112,10 @@ func parseOutput(data []byte) ([]domain.Finding, error) {
 	return findings, nil
 }
 
-// maps a check score to severity. 10 is a full pass and is omitted.
-// 0 is critical, 1-3 high, 4-6 medium, 7-9 low; a negative score is inconclusive.
+// severityForScore maps a check score to a severity.
+// A score of 10 is a full pass and is omitted.
+// 0 is critical, 1 to 3 is high, 4 to 6 is medium, and 7 to 9 is low.
+// A negative score is inconclusive.
 func severityForScore(score int) (domain.Severity, bool) {
 	switch {
 	case score >= 10:

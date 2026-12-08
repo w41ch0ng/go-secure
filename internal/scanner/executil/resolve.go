@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// locates scanner executable: PATH lookup, then ~/.local/bin (pipx default).
+// Resolve locates a scanner executable on PATH, then in ~/.local/bin (the pipx default).
 func Resolve(bin string) string {
 	if path, ok := existingPath(bin); ok {
 		return path

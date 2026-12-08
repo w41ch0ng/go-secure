@@ -13,7 +13,7 @@ const (
 	ScorecardCommand = "scorecard"
 )
 
-// fixed set of scanners wired at startup.
+// Registry is the fixed set of scanners wired at startup.
 type Registry struct {
 	Scanners []Scanner
 }

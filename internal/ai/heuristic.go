@@ -1,6 +1,6 @@
-// 'ai' package provides optional narrative helpers for MCP explain/remediate tools.
-// in agent workflows the host LLM interprets findings from list_findings;
-// Heuristic is fallback for thin or offline hosts.
+// Package ai provides optional narrative helpers for the MCP explain and remediate tools.
+// In agent workflows the host LLM interprets findings from list_findings.
+// Heuristic is the fallback for thin or offline hosts.
 package ai
 
 import (

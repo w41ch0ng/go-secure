@@ -1,3 +1,4 @@
+// Package config loads process settings from GO_SECURE_* environment variables.
 package config
 
 import (
@@ -13,7 +14,7 @@ type Config struct {
 	HistoryDB      string
 }
 
-// loads settings from GO_SECURE_* environment variables.
+// FromEnv loads settings from GO_SECURE_* environment variables.
 func FromEnv() Config {
 	target := os.Getenv("GO_SECURE_TARGET")
 	if target == "" {
@@ -37,7 +38,8 @@ func FromEnv() Config {
 	}
 }
 
-// history file lives outside the scanned repo so several projects share one database.
+// historyDBPath returns the history database path.
+// The file lives outside the scanned repo so several projects share one database.
 func historyDBPath() string {
 	if p := os.Getenv("GO_SECURE_DB"); p != "" {
 		return p

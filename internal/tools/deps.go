@@ -19,7 +19,8 @@ type ScanHistory interface {
 	List(ctx context.Context, limit int) ([]domain.ScanSummary, error)
 }
 
-// shared state for MCP tool handlers. The newest scan is kept in memory and reloaded from history when memory is empty.
+// Deps is shared state for MCP tool handlers.
+// The newest scan is kept in memory and reloaded from history when memory is empty.
 type Deps struct {
 	Orchestrator *orchestrator.Orchestrator
 	Analyser     ai.Analyser
@@ -40,7 +41,7 @@ func (d *Deps) setReport(report *domain.ScanReport) {
 	d.lastReport = report
 }
 
-// returns the in-memory scan, or the newest history row when memory is empty.
+// report returns the in-memory scan, or the newest history row when memory is empty.
 func (d *Deps) report(ctx context.Context) (*domain.ScanReport, error) {
 	d.mu.RLock()
 	if d.lastReport != nil {

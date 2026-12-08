@@ -1,4 +1,4 @@
-// go-secure is the CLI entrypoint for local scans and CI.
+// Go-secure is the CLI entrypoint for local scans and CI.
 package main
 
 import (

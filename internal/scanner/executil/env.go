@@ -6,8 +6,8 @@ import (
 	"strings"
 )
 
-// returns environment for scanner child process.
-// prepends binary directory to PATH so companion executables in same folder are found.
+// commandEnv returns the environment for a scanner child process.
+// It prepends the binary's directory to PATH so companion executables in the same folder are found.
 func commandEnv(bin string) []string {
 	dir := binDir(bin)
 	if dir == "" {

@@ -22,7 +22,7 @@ var severityRank = map[Severity]int{
 	SeverityUnknown:  0,
 }
 
-// maps vendor-specific labels (e.g. "ERROR", "WARNING") onto fixed severity scale.
+// ParseSeverity maps vendor-specific labels, such as "ERROR" and "WARNING", onto the fixed severity scale.
 func ParseSeverity(raw string) Severity {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
 	case "critical", "crit":
